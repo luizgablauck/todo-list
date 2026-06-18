@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do List</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a18;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container { width: 100%; max-width: 560px; }
+
+    /* AUTH */
+    #auth-box {
+      background: #fff;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    #auth-box h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+    #auth-box p { font-size: 13px; color: #888780; margin-bottom: 1.5rem; }
+
+    .auth-input {
+      width: 100%;
+      font-size: 15px;
+      padding: 0 12px;
+      height: 40px;
+      border: 0.5px solid #c4c3bb;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: #1a1a18;
+      margin-bottom: 10px;
+    }
+    .auth-input:focus { border-color: #888780; }
+    .auth-input::placeholder { color: #b4b2a9; }
+
+    .btn-primary {
+      width: 100%;
+      height: 40px;
+      font-size: 15px;
+      background: #1a1a18;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { background: #2c2c2a; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .auth-toggle {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 13px;
+      color: #888780;
+    }
+    .auth-toggle a {
+      color: #1a1a18;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #auth-error {
+      font-size: 13px;
+      color: #E24B4A;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* APP */
+    #app-box { display: none; }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .app-header h1 { font-size: 22px; font-weight: 500; }
+    .app-header p { font-size: 13px; color: #888780; margin-top: 4px; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .btn-logout {
+      font-size: 13px;
+      color: #888780;
+      background: none;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-logout:hover { background: #f1efe8; }
+
+    .input-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+
+    #new-task {
+      flex: 1;
+      font-size: 15px;
+      padding: 0 12px;
+      height: 38px;
+      border: 0.5px solid #c4c3bb;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: #1a1a18;
+    }
+    #new-task:focus { border-color: #888780; }
+    #new-task::placeholder { color: #b4b2a9; }
+
+    .add-btn {
+      padding: 0 18px;
+      height: 38px;
+      font-size: 14px;
+      background: #fff;
+      border: 0.5px solid #c4c3bb;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #1a1a18;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .add-btn:hover { background: #f1efe8; }
+    .add-btn:active { transform: scale(0.98); }
+
+    .filters { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+
+    .filter-btn {
+      font-size: 12px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      border: 0.5px solid #d3d1c7;
+      background: none;
+      color: #888780;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: #e8e8e4;
+      border-color: #c4c3bb;
+      color: #1a1a18;
+      font-weight: 500;
+    }
+
+    #clear-btn {
+      font-size: 13px;
+      color: #888780;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    #clear-btn:hover { background: #e8e8e4; }
+
+    #task-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 8px;
+    }
+    .task-item:hover { border-color: #b4b2a9; }
+    .task-item.done { opacity: 0.5; }
+
+    .task-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #b4b2a9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .task-check.checked { background: #1D9E75; border-color: #1D9E75; }
+    .task-check i { display: none; font-size: 11px; color: #fff; }
+    .task-check.checked i { display: block; }
+
+    .task-text { flex: 1; font-size: 15px; color: #1a1a18; }
+    .task-text.done-text { text-decoration: line-through; color: #b4b2a9; }
+
+    .task-delete {
+      color: #b4b2a9;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      font-size: 16px;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+    }
+    .task-item:hover .task-delete { opacity: 1; }
+    .task-delete:hover { color: #E24B4A; }
+
+    #empty-msg {
+      text-align: center;
+      color: #b4b2a9;
+      font-size: 14px;
+      padding: 2rem 0;
+      display: none;
+    }
+
+    #loading {
+      text-align: center;
+      color: #b4b2a9;
+      font-size: 14px;
+      padding: 2rem 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a18; color: #e8e8e4; }
+      #auth-box { background: #2c2c2a; border-color: #444441; }
+      #auth-box h1 { color: #e8e8e4; }
+      .auth-input { background: #1a1a18; border-color: #444441; color: #e8e8e4; }
+      .btn-primary { background: #e8e8e4; color: #1a1a18; }
+      .btn-primary:hover { background: #d3d1c7; }
+      #new-task { background: #2c2c2a; border-color: #444441; color: #e8e8e4; }
+      .add-btn { background: #2c2c2a; border-color: #444441; color: #e8e8e4; }
+      .add-btn:hover { background: #444441; }
+      .filter-btn.active { background: #444441; border-color: #5f5e5a; color: #e8e8e4; }
+      .task-item { background: #2c2c2a; border-color: #444441; }
+      .task-item:hover { border-color: #5f5e5a; }
+      .task-text { color: #e8e8e4; }
+      .btn-logout { border-color: #444441; }
+      .btn-logout:hover { background: #2c2c2a; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- LOGIN -->
+  <div id="auth-box">
+    <h1 id="auth-title">Entrar</h1>
+    <p id="auth-subtitle">Acesse sua lista de tarefas</p>
+    <input class="auth-input" type="email" id="auth-email" placeholder="E-mail" />
+    <input class="auth-input" type="password" id="auth-password" placeholder="Senha" />
+    <div id="auth-error"></div>
+    <button class="btn-primary" onclick="authAction()">Entrar</button>
+    <div class="auth-toggle">
+      <span id="auth-toggle-text">Não tem conta?</span>
+      <a onclick="toggleMode()"> Cadastrar</a>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-box">
+    <div class="app-header">
+      <div>
+        <h1>Minhas tarefas</h1>
+        <p id="summary">0 pendentes</p>
+      </div>
+      <div class="header-right">
+        <button id="clear-btn" onclick="clearCompleted()">Limpar concluídas</button>
+        <button class="btn-logout" onclick="logout()">
+          <i class="ti ti-logout" aria-hidden="true"></i> Sair
+        </button>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="new-task" placeholder="Adicionar tarefa..." onkeydown="if(event.key==='Enter') addTask()" />
+      <button class="add-btn" onclick="addTask()">
+        <i class="ti ti-plus" aria-hidden="true"></i> Adicionar
+      </button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Todas</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Pendentes</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Concluídas</button>
+    </div>
+
+    <div id="loading">Carregando...</div>
+    <div id="task-list"></div>
+    <p id="empty-msg">Nenhuma tarefa aqui.</p>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDa_6FmkP8GmjeM290J2shb20pcPBMoI68",
+    authDomain: "to-do-list-2cbe3.firebaseapp.com",
+    projectId: "to-do-list-2cbe3",
+    storageBucket: "to-do-list-2cbe3.firebasestorage.app",
+    messagingSenderId: "43872939799",
+    appId: "1:43872939799:web:c75416a94ed93dd1b59152"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let tasks = [];
+  let filter = 'all';
+  let unsubscribe = null;
+  let isLogin = true;
+
+  // AUTH
+  window.toggleMode = () => {
+    isLogin = !isLogin;
+    document.getElementById('auth-title').textContent = isLogin ? 'Entrar' : 'Cadastrar';
+    document.getElementById('auth-subtitle').textContent = isLogin ? 'Acesse sua lista de tarefas' : 'Crie sua conta';
+    document.getElementById('auth-toggle-text').textContent = isLogin ? 'Não tem conta?' : 'Já tem conta?';
+    document.querySelector('.auth-toggle a').textContent = isLogin ? ' Cadastrar' : ' Entrar';
+    document.querySelector('.btn-primary').textContent = isLogin ? 'Entrar' : 'Cadastrar';
+    document.getElementById('auth-error').textContent = '';
+  };
+
+  window.authAction = async () => {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const errorEl = document.getElementById('auth-error');
+    errorEl.textContent = '';
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, email, password);
+      } else {
+        await createUserWithEmailAndPassword(auth, email, password);
+      }
+    } catch(e) {
+      const msgs = {
+        'auth/user-not-found': 'Usuário não encontrado.',
+        'auth/wrong-password': 'Senha incorreta.',
+        'auth/email-already-in-use': 'E-mail já cadastrado.',
+        'auth/invalid-email': 'E-mail inválido.',
+        'auth/weak-password': 'Senha muito fraca (mín. 6 caracteres).',
+        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+      };
+      errorEl.textContent = msgs[e.code] || 'Erro ao autenticar.';
+    }
+  };
+
+  window.logout = async () => {
+    if (unsubscribe) unsubscribe();
+    await signOut(auth);
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById('auth-box').style.display = 'none';
+      document.getElementById('app-box').style.display = 'block';
+      document.body.style.alignItems = 'flex-start';
+      listenTasks(user.uid);
+    } else {
+      document.getElementById('auth-box').style.display = 'block';
+      document.getElementById('app-box').style.display = 'none';
+      document.body.style.alignItems = 'center';
+      tasks = [];
+      if (unsubscribe) unsubscribe();
+    }
+  });
+
+  // TASKS
+  function listenTasks(uid) {
+    const q = query(collection(db, 'todos', uid, 'items'), orderBy('createdAt', 'desc'));
+    unsubscribe = onSnapshot(q, (snap) => {
+      tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('loading').style.display = 'none';
+      render();
+    });
+  }
+
+  window.addTask = async () => {
+    const input = document.getElementById('new-task');
+    const text = input.value.trim();
+    if (!text || !auth.currentUser) return;
+    input.value = '';
+    await addDoc(collection(db, 'todos', auth.currentUser.uid, 'items'), {
+      text, done: false, createdAt: Date.now()
+    });
+  };
+
+  window.toggleTask = async (id) => {
+    const t = tasks.find(t => t.id === id);
+    if (!t || !auth.currentUser) return;
+    await updateDoc(doc(db, 'todos', auth.currentUser.uid, 'items', id), { done: !t.done });
+  };
+
+  window.deleteTask = async (id) => {
+    if (!auth.currentUser) return;
+    await deleteDoc(doc(db, 'todos', auth.currentUser.uid, 'items', id));
+  };
+
+  window.clearCompleted = async () => {
+    if (!auth.currentUser) return;
+    const done = tasks.filter(t => t.done);
+    await Promise.all(done.map(t => deleteDoc(doc(db, 'todos', auth.currentUser.uid, 'items', t.id))));
+  };
+
+  window.setFilter = (f, btn) => {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  };
+
+  function render() {
+    const list = document.getElementById('task-list');
+    const empty = document.getElementById('empty-msg');
+    const summary = document.getElementById('summary');
+    const pending = tasks.filter(t => !t.done).length;
+
+    summary.textContent = pending === 0 && tasks.length > 0
+      ? 'Tudo concluído 🎉'
+      : `${pending} pendente${pending !== 1 ? 's' : ''}`;
+
+    const filtered = tasks.filter(t => {
+      if (filter === 'pending') return !t.done;
+      if (filter === 'done') return t.done;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    list.innerHTML = filtered.map(t => `
+      <div class="task-item ${t.done ? 'done' : ''}">
+        <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')" role="checkbox" aria-checked="${t.done}" tabindex="0">
+          <i class="ti ti-check"></i>
+        </div>
+        <span class="task-text ${t.done ? 'done-text' : ''}">${t.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>
+        <button class="task-delete" onclick="deleteTask('${t.id}')" aria-label="Remover tarefa">
+          <i class="ti ti-trash"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
